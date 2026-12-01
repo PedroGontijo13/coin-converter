@@ -3,26 +3,32 @@ import { useEffect, useState } from 'react';
 import type { HistoryPoint } from '@/app/api/history/route';
 import { formatDay, formatPercent, formatRate } from '@/lib/format';
 
-type State = { key: string; points: HistoryPoint[] } | null;
+type State = { key: string; points: HistoryPoint[]; failed?: boolean } | null;
 
 export default function History({ from, to }: { from: string; to: string }) {
     const key = `${from}-${to}`;
     const [state, setState] = useState<State>(null);
     const [active, setActive] = useState<number | null>(null);
 
+    const [attempt, setAttempt] = useState(0);
+
     useEffect(() => {
         const controller = new AbortController();
+        const requested = `${from}-${to}`;
         fetch(`/api/history?from=${from}&to=${to}`, { signal: controller.signal })
-            .then((res) => res.json())
+            .then((res) => {
+                if (!res.ok) throw new Error(`History request failed with ${res.status}`);
+                return res.json();
+            })
             .then((data: { points?: HistoryPoint[] }) => {
-                setState({ key: `${from}-${to}`, points: data.points ?? [] });
+                setState({ key: requested, points: data.points ?? [] });
                 setActive(null);
             })
             .catch((error) => {
-                if (error.name !== 'AbortError') setState({ key: `${from}-${to}`, points: [] });
+                if (error.name !== 'AbortError') setState({ key: requested, points: [], failed: true });
             });
         return () => controller.abort();
-    }, [from, to]);
+    }, [from, to, attempt]);
 
     const loading = state?.key !== key;
     const points = loading ? [] : state.points;
@@ -35,6 +41,17 @@ export default function History({ from, to }: { from: string; to: string }) {
 
             {loading ? (
                 <div className="mt-4 h-[17rem] animate-pulse rounded-lg bg-line/40 motion-reduce:animate-none" aria-busy="true" />
+            ) : state.failed ? (
+                <div className="mt-3" role="alert">
+                    <p className="text-muted">O histórico não carregou.</p>
+                    <button
+                        type="button"
+                        onClick={() => { setState(null); setAttempt((count) => count + 1); }}
+                        className="mt-3 rounded-md border border-engrave px-4 py-2 text-sm font-medium text-engrave hover:bg-engrave hover:text-note"
+                    >
+                        Tentar de novo
+                    </button>
+                </div>
             ) : points.length < 2 ? (
                 <p className="mt-3 max-w-[60ch] text-muted">
                     Não há histórico diário para {from} e {to}. O gráfico cobre as cerca de

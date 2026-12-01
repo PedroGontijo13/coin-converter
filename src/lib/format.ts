@@ -46,8 +46,9 @@ export function parseAmount(text: string) {
   if (clean.includes(",")) {
     clean = clean.replace(/\./g, "").replace(",", ".");
   } else {
+    // "1.500" is one thousand five hundred; "0.125" can only be a decimal.
     const dots = clean.split(".").length - 1;
-    const thousands = /^\d{1,3}(\.\d{3})+$/.test(clean);
+    const thousands = /^[1-9]\d{0,2}(\.\d{3})+$/.test(clean);
     if (dots > 1 || thousands) clean = clean.replace(/\./g, "");
   }
   const value = Number(clean);
@@ -60,7 +61,9 @@ export function formatDay(date: string | number, long = false) {
     day: "numeric",
     month: long ? "long" : "short",
     year: long ? "numeric" : undefined,
-    timeZone: "America/Sao_Paulo",
+    // Rates are stamped in UTC; reading them in a western time zone would
+    // show the previous day for a quote published just after midnight UTC.
+    timeZone: "UTC",
   }).format(value);
 }
 

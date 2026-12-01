@@ -20,7 +20,7 @@ async function fetchJson(url: string) {
  */
 export async function getRates(): Promise<RatesSnapshot | null> {
   const key =
-    process.env.EXCHANGE_RATE_API_KEY ?? process.env.NEXT_PUBLIC_EXCHANGE_RATE_API_KEY;
+    process.env.EXCHANGE_RATE_API_KEY || process.env.NEXT_PUBLIC_EXCHANGE_RATE_API_KEY;
 
   if (key) {
     try {

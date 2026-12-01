@@ -8,8 +8,11 @@ export const revalidate = 3600;
 
 export default async function Home() {
   const snapshot = await getRates();
+  // Throwing keeps the last good page in the cache instead of storing an
+  // error screen for the next hour.
+  if (!snapshot) throw new Error('Exchange rates are unavailable');
   const names = Object.fromEntries(
-    Object.keys(snapshot?.rates ?? {}).map((code) => [code, currencyName(code)])
+    Object.keys(snapshot.rates).map((code) => [code, currencyName(code)])
   );
 
   return (
@@ -18,25 +21,14 @@ export default async function Home() {
         <h1 className="font-display text-[clamp(2rem,6vw,3.25rem)] font-semibold leading-[1.05] tracking-tight">
           Conversor de moedas
         </h1>
-        {snapshot && (
-          <p className="mt-3 text-lg text-muted">
-            {Object.keys(snapshot.rates).length} moedas, com a cotação de{' '}
-            {formatDay(snapshot.updatedAt, true)}.
-          </p>
-        )}
+        <p className="mt-3 text-lg text-muted">
+          {Object.keys(snapshot.rates).length} moedas, com a cotação de{' '}
+          {formatDay(snapshot.updatedAt, true)}.
+        </p>
       </header>
 
       <main className="mt-8">
-        {snapshot ? (
-          <Converter rates={snapshot.rates} names={names} />
-        ) : (
-          <div className="rounded-lg border border-line bg-note p-6" role="alert">
-            <h2 className="text-xl font-semibold">As cotações não carregaram</h2>
-            <p className="mt-2 text-muted">
-              O serviço de câmbio não respondeu. Recarregue a página em alguns minutos.
-            </p>
-          </div>
-        )}
+        <Converter rates={snapshot.rates} names={names} />
 
         <AdUnit slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_CONTENT} />
       </main>

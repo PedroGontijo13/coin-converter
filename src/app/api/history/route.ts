@@ -23,7 +23,8 @@ export async function GET(request: Request) {
       { next: { revalidate: 60 * 60 } }
     );
     // Frankfurter covers ~30 major currencies; any other pair simply has no history.
-    if (!res.ok) return NextResponse.json({ points: [] });
+    if ([400, 404, 422].includes(res.status)) return NextResponse.json({ points: [] });
+    if (!res.ok) return NextResponse.json({ points: [] }, { status: 502 });
 
     const data: { rates?: Record<string, Record<string, number>> } = await res.json();
     const points: HistoryPoint[] = Object.entries(data.rates ?? {})
@@ -37,6 +38,6 @@ export async function GET(request: Request) {
     );
   } catch (error) {
     console.error("History request failed:", error);
-    return NextResponse.json({ points: [] });
+    return NextResponse.json({ points: [] }, { status: 502 });
   }
 }

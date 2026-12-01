@@ -49,18 +49,30 @@ const Converter = ({ rates, names }: Props) => {
         const params = new URLSearchParams(window.location.search);
         const de = params.get('de')?.toUpperCase();
         const para = params.get('para')?.toUpperCase();
-        const valor = params.get('valor');
-        if (de && rates[de]) setFrom(de);
-        if (para && rates[para]) setTo(para);
-        if (valor && parseAmount(valor) > 0) {
+        const valor = Number(params.get('valor'));
+
+        // Same rule as the selects: the two sides never hold the same currency.
+        let nextFrom = de && rates[de] ? de : 'USD';
+        let nextTo = para && rates[para] ? para : 'BRL';
+        if (nextFrom === nextTo) {
+            if (de === nextFrom && para !== nextTo) nextTo = nextFrom === 'USD' ? 'BRL' : 'USD';
+            else nextFrom = nextTo === 'USD' ? 'BRL' : 'USD';
+        }
+        setFrom(nextFrom);
+        setTo(nextTo);
+
+        if (Number.isFinite(valor) && valor > 0) {
             setSide('from');
-            setText(formatAmount(parseAmount(valor)));
+            // Keep every decimal the link carries; round only what is already round.
+            const cents = Number(valor.toFixed(2)) === valor;
+            setText(cents ? formatAmount(valor) : String(valor).replace('.', ','));
         }
     }, [rates]);
 
     useEffect(() => {
         if (!touched.current) return;
-        const amount = Number(fromValue.toFixed(2));
+        // Six decimals keep the link faithful when the value was typed on the other side.
+        const amount = Number(fromValue.toFixed(6));
         window.history.replaceState(null, '', `?de=${from}&para=${to}&valor=${amount}`);
 
         const timer = setTimeout(() => {
