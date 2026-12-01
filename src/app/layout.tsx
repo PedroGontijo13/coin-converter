@@ -1,22 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { AdUnit } from "@/components/AdUnit";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const display = Bodoni_Moda({
+  variable: "--font-display",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const body = Hanken_Grotesk({
+  variable: "--font-body",
   subsets: ["latin"],
+  display: "swap",
 });
+
+const GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-DTXECVXZT7";
 
 export const metadata: Metadata = {
-  title: "Conversor de Moedas Online | Taxas em Tempo Real",
-  description: "Converta entre mais de 150 moedas com taxas atualizadas do mercado. Ferramenta gratuita para conversão instantânea de USD, EUR, GBP, JPY e mais.",
+  title: "Conversor de Moedas Online | Cotação Atualizada",
+  description: "Converta entre mais de 150 moedas com a cotação do dia. Dólar, euro, libra, real e outras, com gráfico dos últimos 30 dias. Gratuito e sem cadastro.",
   keywords: ["conversor de moedas", "câmbio monetário", "taxa de câmbio", "conversor dólar real", "conversor euro", "conversor libra esterlina", "usd", "brl", "usd/brl"],
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
 };
@@ -27,24 +30,24 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="pt-BR" className={`${display.variable} ${body.variable}`}>
       <head>
         <Script
           strategy="afterInteractive"
-          src={`https://www.googletagmanager.com/gtag/js?id=G-DTXECVXZT7`}
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
         />
         <Script id="google-analytics" strategy="afterInteractive">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-DTXECVXZT7');
+            gtag('config', '${GA_ID}');
           `}
         </Script>
 
         {/* Google AdSense */}
-        <meta 
-          name="google-adsense-account" 
+        <meta
+          name="google-adsense-account"
           content="ca-pub-1090803132810319"
         />
         <Script
@@ -53,19 +56,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <header className="sticky top-0 z-50">
-          <div className="container mx-auto px-4 py-2">
-            <AdUnit slotId="SEU_SLOT_ID_HEADER" />
-          </div>
-        </header>
-        <main className="container mx-auto px-4 py-8">{children}</main>
-        <footer className="border-t">
-          <div className="container mx-auto px-4 py-8">
-            <AdUnit slotId="SEU_SLOT_ID_FOOTER" />
-          </div>
-        </footer>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

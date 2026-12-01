@@ -1,16 +1,21 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
+  content: ["./src/components/**/*.{ts,tsx}", "./src/app/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        paper: "#EDF2EE",
+        note: "#FBFDFB",
+        ink: "#0C2B22",
+        engrave: "#0B6B4F",
+        muted: "#4A6058",
+        line: "#C5D3CB",
+        serial: "#B4233F",
+      },
+      fontFamily: {
+        display: ["var(--font-display)", "Didot", "Georgia", "serif"],
+        sans: ["var(--font-body)", "system-ui", "sans-serif"],
       },
     },
   },
